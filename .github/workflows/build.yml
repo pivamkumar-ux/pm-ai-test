@@ -47,8 +47,8 @@ jobs:
               applicationId = "com.pivamlabs.aitest"
               minSdk = 31
               targetSdk = 34
-              versionCode = 1
-              versionName = "1.0"
+              versionCode = 2
+              versionName = "2.0"
               ndk { abiFilters += "arm64-v8a" }
             }
             compileOptions {
@@ -114,17 +114,44 @@ jobs:
               "mujhe video bilkul chupchap chahiye" to "mute", "video dheere dheere chalna chahiye" to "speed",
               "peeche ka rang neela kar dena" to "background", "ban gaya, ab isko gallery me nikalna hai" to "export")
 
-            private fun system() = "You sort a video editor user request (Hindi, Hinglish or English) into exactly one label. Labels: " +
-              labels.keys.joinToString(", ") + ", unknown. Reply with the label only.\n" +
-              "Examples:\ntext likh do Jai Hind -> add_text\nfont ka colour hara karo -> text_color\n" +
-              "aawaz hata do -> mute\naaj mausam kaisa hai -> unknown\n/no_think"
+            private fun system() = """
+              |You are a command sorter for a video editor. The user writes in Hinglish, Hindi or English.
+              |Choose exactly ONE label that matches what the user wants. Reply with the label only.
+              |
+              |Labels:
+              |add_text = write new words on the screen (likho, naam dikhao)
+              |text_color = change colour of the letters (font, akshar ka rang)
+              |bigger = make letters or item larger (bada)
+              |ratio = change video frame shape (9:16, khada, chauda, reel size)
+              |delete = remove an item (hatao, mitao)
+              |undo = take back the last change (wapas, pehle jaisa)
+              |mute = turn sound off (awaaz band, shant)
+              |speed = make video slow or fast (dheere, tez)
+              |background = change colour behind (peeche ka rang)
+              |export = save the finished video to phone (save, gallery)
+              |unknown = anything else
+              |
+              |Examples:
+              |"akshar peele kar do" -> text_color
+              |"isko mita do" -> delete
+              |"video save karna hai" -> export
+              |"thoda wapas le jao" -> undo
+              |"Happy Diwali likho" -> add_text
+              |"gaana band karo" -> mute
+              |"chauda wala size lagao" -> ratio
+              |"peeche kala kar do" -> background
+              |"tez chalao" -> speed
+              |"isko bada karo" -> bigger
+              |"tum kaise ho" -> unknown
+              |/no_think
+              """.trimMargin()
 
             override fun onCreate(state: Bundle?) {
               super.onCreate(state)
               window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
               val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 90, 40, 90) }
               fun button(t: String, f: () -> Unit) = box.addView(Button(this).apply { text = t; isAllCaps = false; setOnClickListener { f() } })
-              status = TextView(this).apply { textSize = 16f; text = "पहले model file चुनें।" }
+              status = TextView(this).apply { textSize = 16f; text = "v2: पहले model file चुनें।" }
               out = TextView(this).apply { textSize = 15f; setTextIsSelectable(true) }
               input = EditText(this).apply { hint = "जैसे: likha hua laal kar do" }
               button("1. Model download page खोलें") {
